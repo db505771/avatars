@@ -12,18 +12,27 @@ const MEMBERS = [
 
 export default async function handler(req, res) {
   try {
-    const name = String(req.query.name || "")
-      .toLowerCase()
-      .trim();
+    const name = String(
+      req.query.name || ""
+    ).toLowerCase().trim();
+
+    const type = String(
+      req.query.type || "headshot"
+    ).toLowerCase().trim();
 
     if (!MEMBERS.includes(name)) {
       return res.status(404).send("Member not found");
     }
 
-    // Retrieve the latest avatar URL
+    if (!["headshot", "full"].includes(type)) {
+      return res.status(400).send("Invalid avatar type");
+    }
+
+    // Retrieve latest Roblox avatar URL
     const response = await fetch(
       SCRIPT_URL +
       "?name=" + encodeURIComponent(name) +
+      "&type=" + encodeURIComponent(type) +
       "&t=" + Date.now(),
       {
         cache: "no-store",
@@ -43,7 +52,7 @@ export default async function handler(req, res) {
       );
     }
 
-    // Download the latest avatar image
+    // Download the latest avatar
     const image = await fetch(data.imageUrl, {
       cache: "no-store",
       signal: AbortSignal.timeout(10000)
@@ -57,20 +66,19 @@ export default async function handler(req, res) {
       await image.arrayBuffer()
     );
 
-    // Return the actual PNG
     res.setHeader(
       "Content-Type",
       "image/png"
     );
 
-    // Browser must check for updates
+    // Browser revalidation
     res.setHeader(
       "Cache-Control",
       "public, max-age=0, must-revalidate"
     );
 
-    // Vercel cache: 1 minute
-    // Background refresh window: 5 minutes
+    // Vercel cache: 60 seconds
+    // Background refresh: 5 minutes
     res.setHeader(
       "Vercel-CDN-Cache-Control",
       "public, s-maxage=60, stale-while-revalidate=300"
