@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/:name",
+      "destination": "/api/avatar?name=:name"
+    }
+  ]
+}
