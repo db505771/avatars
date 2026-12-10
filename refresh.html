@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+const MEMBERS = [
+  "Maddie",
+  "Abbie",
+  "Lily",
+  "Danny",
+  "Baddie",
+  "Gladdie"
+];
+
+async function refreshAvatars() {
+  await Promise.allSettled(
+    MEMBERS.map(async name => {
+      const response = await fetch(
+        "/" + name,
+        { cache: "no-cache" }
+      );
+
+      if (!response.ok) {
+        throw new Error(name + " failed");
+      }
+
+      await response.blob();
+    })
+  );
+}
+
+refreshAvatars();
+</script>
+
+</body>
+</html>
