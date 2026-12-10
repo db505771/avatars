@@ -20,10 +20,13 @@ export default async function handler(req, res) {
       return res.status(404).send("Member not found");
     }
 
-    // Get the latest Roblox avatar URL
+    // Retrieve the latest avatar URL
     const response = await fetch(
-      SCRIPT_URL + "?name=" + encodeURIComponent(name),
+      SCRIPT_URL +
+      "?name=" + encodeURIComponent(name) +
+      "&t=" + Date.now(),
       {
+        cache: "no-store",
         signal: AbortSignal.timeout(15000)
       }
     );
@@ -35,11 +38,14 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!data.success || !data.imageUrl) {
-      throw new Error("Avatar unavailable");
+      throw new Error(
+        data.error || "Avatar unavailable"
+      );
     }
 
-    // Download the latest avatar
+    // Download the latest avatar image
     const image = await fetch(data.imageUrl, {
+      cache: "no-store",
       signal: AbortSignal.timeout(10000)
     });
 
@@ -51,29 +57,36 @@ export default async function handler(req, res) {
       await image.arrayBuffer()
     );
 
-    // Return the actual image
-    res.setHeader("Content-Type", "image/png");
-
-    // Browser cache: 30 seconds
+    // Return the actual PNG
     res.setHeader(
-      "Cache-Control",
-      "public, max-age=30"
+      "Content-Type",
+      "image/png"
     );
 
-    // Vercel cache: 5 minutes
-    // Serve old image during background refresh
+    // Browser must check for updates
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=0, must-revalidate"
+    );
+
+    // Vercel cache: 1 minute
+    // Background refresh window: 5 minutes
     res.setHeader(
       "Vercel-CDN-Cache-Control",
-      "public, s-maxage=300, stale-while-revalidate=86400"
+      "public, s-maxage=60, stale-while-revalidate=300"
     );
 
     return res.status(200).send(buffer);
 
   } catch (error) {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader(
+      "Cache-Control",
+      "no-store"
+    );
 
     return res.status(503).send(
-      "Avatar temporarily unavailable"
+      "Avatar temporarily unavailable: " +
+      error.message
     );
   }
 }
