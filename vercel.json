@@ -1,29 +1,32 @@
-
 {
   "rewrites": [
     {
-      "source": "/maddie",
+      "source": "/Maddie",
       "destination": "/api/avatar?name=maddie"
     },
     {
-      "source": "/abbie",
+      "source": "/Abbie",
       "destination": "/api/avatar?name=abbie"
     },
     {
-      "source": "/lily",
+      "source": "/Lily",
       "destination": "/api/avatar?name=lily"
     },
     {
-      "source": "/danny",
+      "source": "/Danny",
       "destination": "/api/avatar?name=danny"
     },
     {
-      "source": "/baddie",
+      "source": "/Baddie",
       "destination": "/api/avatar?name=baddie"
     },
     {
-      "source": "/gladdie",
+      "source": "/Gladdie",
       "destination": "/api/avatar?name=gladdie"
+    },
+    {
+      "source": "/:name",
+      "destination": "/api/avatar?name=:name"
     }
   ]
 }
