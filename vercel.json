@@ -6,32 +6,16 @@
       "destination": "/refresh.html"
     },
     {
-      "source": "/Maddie",
-      "destination": "/api/avatar?name=maddie"
+      "source": "/:name/full",
+      "destination": "/api/avatar?name=:name&type=full"
     },
     {
-      "source": "/Abbie",
-      "destination": "/api/avatar?name=abbie"
-    },
-    {
-      "source": "/Lily",
-      "destination": "/api/avatar?name=lily"
-    },
-    {
-      "source": "/Danny",
-      "destination": "/api/avatar?name=danny"
-    },
-    {
-      "source": "/Baddie",
-      "destination": "/api/avatar?name=baddie"
-    },
-    {
-      "source": "/Gladdie",
-      "destination": "/api/avatar?name=gladdie"
+      "source": "/:name/headshot",
+      "destination": "/api/avatar?name=:name&type=headshot"
     },
     {
       "source": "/:name",
-      "destination": "/api/avatar?name=:name"
+      "destination": "/api/avatar?name=:name&type=headshot"
     }
   ]
 }
