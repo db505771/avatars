@@ -2,8 +2,28 @@
 {
   "rewrites": [
     {
-      "source": "/:name",
-      "destination": "/api/avatar?name=:name"
+      "source": "/maddie",
+      "destination": "/api/avatar?name=maddie"
+    },
+    {
+      "source": "/abbie",
+      "destination": "/api/avatar?name=abbie"
+    },
+    {
+      "source": "/lily",
+      "destination": "/api/avatar?name=lily"
+    },
+    {
+      "source": "/danny",
+      "destination": "/api/avatar?name=danny"
+    },
+    {
+      "source": "/baddie",
+      "destination": "/api/avatar?name=baddie"
+    },
+    {
+      "source": "/gladdie",
+      "destination": "/api/avatar?name=gladdie"
     }
   ]
 }
