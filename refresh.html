@@ -3,7 +3,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>Avatar Refresh</title>
 
 <style>
 html, body {
@@ -30,18 +34,25 @@ const MEMBERS = [
 ];
 
 async function refreshAvatars() {
+
+  const urls = MEMBERS.flatMap(name => [
+    "/" + name,
+    "/" + name + "/full"
+  ]);
+
   await Promise.allSettled(
-    MEMBERS.map(async name => {
-      const response = await fetch(
-        "/" + name,
-        { cache: "no-cache" }
-      );
+    urls.map(async url => {
+
+      const response = await fetch(url, {
+        cache: "no-cache"
+      });
 
       if (!response.ok) {
-        throw new Error(name + " failed");
+        throw new Error(url + " failed");
       }
 
       await response.blob();
+
     })
   );
 }
