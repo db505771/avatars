@@ -1,12 +1,13 @@
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyg1Mrpr627hrUDarUCkcwzuTQ87MrZajQwTygi8KgPDedeausO-Rlliab1UwCOfcj4/exec";
 
-const MEMBERS = {
-  maddie: "5584737019",
-  abbie: "5584746078",
-  lily: "5733493212",
-  danny: "5734125529",
-  baddie: "5590395638",
-  gladdie: "5590393051"
-};
+const MEMBERS = [
+  "maddie",
+  "abbie",
+  "lily",
+  "danny",
+  "baddie",
+  "gladdie"
+];
 
 export default async function handler(req, res) {
   try {
@@ -14,37 +15,29 @@ export default async function handler(req, res) {
       .toLowerCase()
       .trim();
 
-    if (!Object.hasOwn(MEMBERS, name)) {
+    if (!MEMBERS.includes(name)) {
       return res.status(404).send("Member not found");
     }
 
-    const userId = MEMBERS[name];
-
-    const url =
-      "https://thumbnails.roblox.com/v1/users/avatar-headshot" +
-      "?userIds=" + userId +
-      "&size=420x420" +
-      "&format=Png" +
-      "&isCircular=false";
-
-    const response = await fetch(url, {
-      signal: AbortSignal.timeout(8000)
-    });
-
-    if (!response.ok) {
-      throw new Error("Roblox API unavailable");
-    }
+    const response = await fetch(
+      SCRIPT_URL + "?name=" + encodeURIComponent(name)
+    );
 
     const data = await response.json();
-    const avatar = data.data?.[0];
 
-    if (
-      !avatar ||
-      avatar.state !== "Completed" ||
-      !avatar.imageUrl
-    ) {
+    if (!data.success || !data.imageUrl) {
       return res.status(503).send("Avatar unavailable");
     }
+
+    const image = await fetch(data.imageUrl);
+
+    if (!image.ok) {
+      throw new Error("Image download failed");
+    }
+
+    const buffer = Buffer.from(await image.arrayBuffer());
+
+    res.setHeader("Content-Type", "image/png");
 
     res.setHeader(
       "Cache-Control",
@@ -53,16 +46,16 @@ export default async function handler(req, res) {
 
     res.setHeader(
       "Vercel-CDN-Cache-Control",
-      "public, s-maxage=300, stale-while-revalidate=600"
+      "public, s-maxage=600, stale-while-revalidate=3600"
     );
 
-    return res.redirect(302, avatar.imageUrl);
+    return res.status(200).send(buffer);
 
   } catch (error) {
     res.setHeader("Cache-Control", "no-store");
 
     return res.status(503).send(
-      "Unable to load avatar. Please try again."
+      "Unable to load avatar: " + error.message
     );
   }
 }
